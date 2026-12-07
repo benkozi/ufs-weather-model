@@ -68,7 +68,7 @@ WRITE_DOPOST=.true.
 CPL=.true.
 CPLCHM=.true.
 CPLCAT=.true.
-UFS_CONFIGURE=ufs.configure.atmaero.IN
+UFS_CONFIGURE=ufs.configure.atmaero_cece.IN
 
 atm_model='fv3'
 chm_model='catchem'
