@@ -178,6 +178,6 @@ DOGP_LWSCAT=.true.
 
 SATMEDMF=.true.
 
-if [[ $MACHINE_ID = gaeac6 || $MACHINE_ID = ursa ]]; then
+if [[ $MACHINE_ID = gaeac6 ]]; then
   TPN=96
 fi
