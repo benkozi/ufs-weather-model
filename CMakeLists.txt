@@ -19,7 +19,7 @@ list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/CMakeModules/Modules)
 ###############################################################################
 
 # Valid applications and choices
-list(APPEND VALID_APPS ATM ATMAERO ATMAQ ATMW ATMWM ATML ATML-LM4 ATMF ATMMPAS LND LND-LM4 S2S S2SL S2SA S2SW S2SWA S2SWL S2SWAL ATM_DS2S ATM_DS2S-PCICE HAFS HAFSW HAFS-MOM6 HAFS-MOM6W HAFS-ALL NG-GODAS CATCHEM)
+list(APPEND VALID_APPS ATM ATMAERO ATMAQ ATME ATMW ATMWM ATML ATML-LM4 ATMF ATMMPAS LND LND-LM4 S2S S2SL S2SA S2SW S2SWA S2SWL S2SWAL ATM_DS2S ATM_DS2S-PCICE HAFS HAFSW HAFS-MOM6 HAFS-MOM6W HAFS-ALL NG-GODAS CATCHEM)
 set(APP NONE CACHE BOOL "Application Name")
 if(NOT (APP IN_LIST VALID_APPS))
   message(FATAL_ERROR "${APP} is not a valid application.\nValid Applications are: ${VALID_APPS}")
@@ -29,6 +29,7 @@ set(FMS             OFF CACHE BOOL "Enable FMS")
 set(FV3             OFF CACHE BOOL "Enable FV3 dycore")
 set(MPAS            OFF CACHE BOOL "Enable MPAS dycore")
 set(AQM             OFF CACHE BOOL "Enable AQM")
+set(CECE            OFF CACHE BOOL "Enable CECE")
 set(UFS_GOCART      OFF CACHE BOOL "Enable GOCART")
 set(MOM6            OFF CACHE BOOL "Enable MOM6")
 set(CICE6           OFF CACHE BOOL "Enable CICE6")
@@ -51,6 +52,7 @@ message("FMS .............. ${FMS}")
 message("FV3 .............. ${FV3}")
 message("MPAS ............. ${MPAS}")
 message("AQM .............. ${AQM}")
+message("CECE ............. ${CECE}")
 message("GOCART ........... ${UFS_GOCART}")
 message("MOM6 ............. ${MOM6}")
 message("CICE6 ............ ${CICE6}")
@@ -182,7 +184,7 @@ if(FMS)
   elseif (APP MATCHES "^(S2S|S2SA|S2SL|S2SW|S2SWL|S2SWA|S2SWAL|ATM_DS2S|ATM_DS2S-PCICE|NG-GODAS|HAFS-MOM6|HAFS-MOM6W)$")
     add_library(fms ALIAS FMS::fms_r8)
   endif()
-  if(APP MATCHES "^(ATM|ATMAERO|ATMAQ|ATMWM|ATMW|ATML|ATMF|ATMMPAS|ATML-LM4|LND-LM4|HAFS|HAFS-ALL|CATCHEM)$")
+  if(APP MATCHES "^(ATM|ATMAERO|ATMAQ|ATME|ATMWM|ATMW|ATML|ATMF|ATMMPAS|ATML-LM4|LND-LM4|HAFS|HAFS-ALL|CATCHEM)$")
     if(32BIT)
       add_library(fms ALIAS FMS::fms_r4)
     else()
@@ -251,12 +253,22 @@ if(AQM)
 endif()
 
 ###############################################################################
+### CECE
+###############################################################################
+if(CECE)
+  set(ENABLE_ESMF ON CACHE BOOL "Enable the CECE NUOPC cap" FORCE)
+  set(CECE_BUILD_TESTING OFF CACHE BOOL "Enable the CECE test suite" FORCE)
+  add_subdirectory(CECE)
+endif()
+
+###############################################################################
 ### CATCHEM
 ###############################################################################
 if(CATCHEM)
   set(CATCHEM_BUILD_NUOPC ON CACHE BOOL "Enable CATChem NUOPC cap for UFS integration" FORCE)
   set(CATCHEM_TRACE_NUOPC OFF CACHE BOOL "Enable ESMF trace regions in the CATChem NUOPC cap" FORCE)
   set(CATCHEM_BUILD_TESTING OFF CACHE BOOL "Enable CATChem testing framework" FORCE)
+  set(CATCHEM_ENABLE_KOKKOS ON CACHE BOOL "Enable Kokkos in CATChem" FORCE)
   add_subdirectory(CATChem)
 endif()
 
@@ -386,6 +398,12 @@ if(AQM)
   add_dependencies(ufs aqm)
   list(APPEND _ufs_defs_private FRONT_AQM=aqm)
   list(APPEND _ufs_libs_public aqm)
+endif()
+
+if(CECE)
+  add_dependencies(ufs cece_nuopc_cap)
+  list(APPEND _ufs_defs_private FRONT_CECE=cece_cap_mod)
+  list(APPEND _ufs_libs_public cece_nuopc_cap)
 endif()
 
 if(CATCHEM)

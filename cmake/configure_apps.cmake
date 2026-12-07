@@ -13,7 +13,7 @@
 ###############################################################################
 ### Configure Application Components
 ###############################################################################
-if(APP MATCHES "^(ATM|ATMW|ATMWM|ATMAQ|ATML|ATMF|ATML-LM4|ATMMPAS|CATCHEM)$")
+if(APP MATCHES "^(ATM|ATMW|ATMWM|ATMAQ|ATME|ATML|ATMF|ATML-LM4|ATMMPAS|CATCHEM)$")
   set(FMS        ON  CACHE BOOL "Enable FMS"                 FORCE)
   set(FV3        ON  CACHE BOOL "Enable FV3"                 FORCE)
   set(STOCH_PHYS ON  CACHE BOOL "Enable Stochastic Physics"  FORCE)
@@ -45,8 +45,12 @@ if(APP MATCHES "^(ATM|ATMW|ATMWM|ATMAQ|ATML|ATMF|ATML-LM4|ATMMPAS|CATCHEM)$")
     message("Configuring UFS app in Atmosphere with GFDL LM4 component mode")
   elseif(APP STREQUAL "ATMF")
     set(FIRE_BEHAVIOR ON CACHE BOOL "Enable Fire Behavior"   FORCE)
+  elseif(APP STREQUAL "ATME")
+    set(CECE     ON  CACHE BOOL "Enable CECE"                FORCE)
+    message("Configuring UFS app in Atmosphere with Emissions mode")
   elseif(APP STREQUAL "CATCHEM")
     set(CATCHEM  ON CACHE BOOL "Enable CATChem"   FORCE)
+    set(CECE     ON  CACHE BOOL "Enable CECE"                FORCE)
     message("Configuring UFS app in CATChem mode")
   else()
     message("Configuring UFS app in Atmosphere Only mode")

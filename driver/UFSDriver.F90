@@ -98,6 +98,11 @@
 #ifdef FRONT_AQM
       use FRONT_AQM,        only: AQM_SS  => SetServices
 #endif
+  ! - Handle build time CECE options:
+#ifdef FRONT_CECE
+      use FRONT_CECE,       only: CECE_SS  => CECE_SetServices, &
+                                  CECE_SetConfigPath, CECE_SetHostGeometry
+#endif
   ! - Handle build time CATChem options:
 #ifdef FRONT_CATCHEM
       use FRONT_CATCHEM,    only: CATCHEM_SS  => SetServices, &
@@ -239,6 +244,9 @@
         integer                         :: localrc, stat, i, j, petCount
         character(ESMF_MAXSTR)          :: name
         type(ESMF_GridComp)             :: comp
+#ifdef FRONT_CECE
+        type(ESMF_GridComp)             :: atmComp
+#endif
         type(ESMF_Config)               :: config
         type(ESMF_Info)                 :: info
         character(len=32), allocatable  :: compLabels(:)
@@ -537,6 +545,31 @@
             endif
             call NUOPC_DriverAddComp(driver, trim(prefix), AQM_SS, &
               petList=petList, comp=comp, rc=rc)
+            if (ChkErr(rc,__LINE__,u_FILE_u)) return
+            found_comp = .true.
+          end if
+#endif
+#ifdef FRONT_CECE
+          if (trim(model) == "cece") then
+            !TODO: Remove bail code and pass info and SetVM to DriverAddComp
+            !TODO: once component supports threading.
+            if (ompNumThreads > 1) then
+              write (msg, *) "ESMF-aware threading NOT implemented for model: "//&
+                trim(model)
+              call ESMF_LogSetError(ESMF_RC_NOT_VALID, msg=msg, line=__LINE__, &
+                file=__FILE__, rcToReturn=rc)
+              return  ! bail out
+            endif
+            call CECE_SetConfigPath("cece.yaml", rc)
+            if (ChkErr(rc,__LINE__,u_FILE_u)) return
+            call NUOPC_DriverAddComp(driver, trim(prefix), CECE_SS, &
+              petList=petList, comp=comp, rc=rc)
+            if (ChkErr(rc,__LINE__,u_FILE_u)) return
+            ! CECE takes its export grid from ATM's tracer field, so ATM must
+            ! precede CECE in EARTH_component_list.
+            call NUOPC_DriverGetComp(driver, "ATM", comp=atmComp, rc=rc)
+            if (ChkErr(rc,__LINE__,u_FILE_u)) return
+            call CECE_SetHostGeometry(atmComp, "inst_tracer_mass_frac", rc)
             if (ChkErr(rc,__LINE__,u_FILE_u)) return
             found_comp = .true.
           end if
