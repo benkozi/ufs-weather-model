@@ -6,6 +6,10 @@
 logKindFlag:            @[esmf_logkind]
 globalResourceControl:  @[ESMF_THREADING]
 
+# TODO: set Verbosity back to 0 for ATM, CHM and CECE before the pull request
+# opens for review. 771 (bits 0, 1, 8, 9) logs the entry, exit and memory of
+# every phase in the PET logs, to measure CECE's memory per rank (CECE#202).
+
 # EARTH #
 EARTH_component_list: ATM CHM CECE
 EARTH_attributes::
@@ -17,7 +21,7 @@ ATM_model:                      @[atm_model]
 ATM_petlist_bounds:             @[atm_petlist_bounds]
 ATM_omp_num_threads:            @[atm_omp_num_threads]
 ATM_attributes::
-  Verbosity = 0
+  Verbosity = 771
 ::
 
 # CHM #
@@ -25,7 +29,7 @@ CHM_model:                      @[chm_model]
 CHM_petlist_bounds:             @[chm_petlist_bounds]
 CHM_omp_num_threads:            @[chm_omp_num_threads]
 CHM_attributes::
-  Verbosity = 0
+  Verbosity = 771
 ::
 
 # CECE #
@@ -33,7 +37,7 @@ CECE_model:                     cece
 CECE_petlist_bounds:            @[chm_petlist_bounds]
 CECE_omp_num_threads:           @[chm_omp_num_threads]
 CECE_attributes::
-  Verbosity = 0
+  Verbosity = 771
 ::
 
 # Run Sequence #
